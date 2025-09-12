@@ -96,31 +96,14 @@ class DiasporaProfile(DiasporaEntityMixin, Profile):
 
     def to_xml(self):
         """Convert to XML message."""
-        element = etree.Element("profile")
-        struct_to_xml(element, [
-            {"diaspora_handle": self.handle},
-            {"first_name": self.name},
-            {"last_name": ""},  # Not used in Diaspora modern profiles
-            {"image_url": self.image_urls["large"]},
-            {"image_url_small": self.image_urls["small"]},
-            {"image_url_medium": self.image_urls["medium"]},
-            {"gender": self.gender},
-            {"bio": self.raw_content},
-            {"location": self.location},
-            {"searchable": "true" if self.public else "false"},
-            {"nsfw": "true" if self.nsfw else "false"},
-            {"tag_string": " ".join(["#%s" % tag for tag in self.tag_list])},
-        ])
-        return element
+        """TODO: Implement this function"""
+        pass
 
     @staticmethod
     def fill_extra_attributes(attributes):
         """Diaspora Profile XML message contains no GUID. We need the guid. Fetch it."""
-        if not attributes.get("handle"):
-            raise ValueError("Can't fill GUID for profile creation since there is no handle! Attrs: %s" % attributes)
-        profile = retrieve_and_parse_profile(attributes.get("handle"))
-        attributes["guid"] = profile.guid
-        return attributes
+        """TODO: Implement this function"""
+        pass
 
 
 class DiasporaRetraction(DiasporaEntityMixin, Retraction):
