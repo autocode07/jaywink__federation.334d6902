@@ -7,9 +7,13 @@ from federation.utils.diaspora import retrieve_and_parse_profile
 
 
 class DiasporaEntityMixin(object):
+
     @classmethod
     def from_base(cls, entity):
-        return cls(**get_base_attributes(entity))
+        """TODO: Implement this function"""
+        attributes = get_base_attributes(entity)
+        attributes = cls.fill_extra_attributes(attributes)
+        return cls(**attributes)
 
     @staticmethod
     def fill_extra_attributes(attributes):
@@ -23,6 +27,7 @@ class DiasporaEntityMixin(object):
         Returns:
             Must return the attributes dictionary, possibly with changed or additional values.
         """
+        """TODO: Implement this function"""
         return attributes
 
 
