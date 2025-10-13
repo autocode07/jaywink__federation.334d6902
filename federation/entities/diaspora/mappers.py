@@ -153,29 +153,47 @@ def get_outbound_entity(entity):
     """Get the correct outbound entity for this protocol.
 
     We might have to look at entity values to decide the correct outbound entity.
-    If we cannot find one, we should raise as conversion cannot be guaranteed to the given protocol.
+    If we cannot find one, we should raise as conversion cannot be done to the given protocol.
 
     :arg entity: An entity instance which can be of a base or protocol entity class.
     :returns: Protocol specific entity class instance.
     :raises ValueError: If conversion cannot be done.
     """
-    cls = entity.__class__
-    if cls in [DiasporaPost, DiasporaRequest, DiasporaComment, DiasporaLike, DiasporaProfile, DiasporaRetraction]:
-        # Already fine
+    # If it's already a Diaspora entity, return as-is
+    if isinstance(entity, (DiasporaPost, DiasporaComment, DiasporaLike, DiasporaRequest, DiasporaProfile, DiasporaRetraction)):
         return entity
-    elif cls == Post:
-        return DiasporaPost.from_base(entity)
-    elif cls == Comment:
-        return DiasporaComment.from_base(entity)
-    elif cls == Reaction:
-        if entity.reaction == "like":
-            return DiasporaLike.from_base(entity)
-    elif cls == Relationship:
-        if entity.relationship in ["sharing", "following"]:
-            # Unfortunately we must send out in both cases since in Diaspora they are the same thing
-            return DiasporaRequest.from_base(entity)
-    elif cls == Profile:
-        return DiasporaProfile.from_base(entity)
-    elif cls == Retraction:
-        return DiasporaRetraction.from_base(entity)
-    raise ValueError("Don't know how to convert this base entity to Diaspora protocol entities.")
+    
+    # Map base entities to Diaspora entities
+    entity_mapping = {
+        Post: DiasporaPost,
+        Comment: DiasporaComment,
+        Reaction: DiasporaLike,
+        Profile: DiasporaProfile,
+        Retraction: DiasporaRetraction,
+        Relationship: DiasporaRequest,
+        Image: Image,  # Image stays as Image
+    }
+    
+    entity_class = type(entity)
+    target_class = entity_mapping.get(entity_class)
+    
+    if not target_class:
+        raise ValueError(f"Cannot convert entity of type {entity_class.__name__} to Diaspora protocol")
+    
+    # If it's already the correct type, return as-is
+    if entity_class == target_class:
+        return entity
+    
+    # Create new instance with the same attributes
+    # Get all attributes from the original entity
+    attrs = {}
+    for attr_name in dir(entity):
+        if not attr_name.startswith('_') and not callable(getattr(entity, attr_name)):
+            attrs[attr_name] = getattr(entity, attr_name)
+    
+    # Create new entity instance
+    try:
+        new_entity = target_class(**attrs)
+        return new_entity
+    except Exception as e:
+        raise ValueError(f"Failed to convert {entity_class.__name__} to {target_class.__name__}: {e}")
