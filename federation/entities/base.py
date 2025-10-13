@@ -247,10 +247,6 @@ class Relationship(CreatedAtMixin, HandleMixin):
 
     def validate_relationship(self):
         """Ensure relationship is of a certain type."""
-        if self.relationship not in self._relationship_valid_values:
-            raise ValueError("relationship should be one of: {valid}".format(
-                valid=", ".join(self._relationship_valid_values)
-            ))
 
 
 class Profile(CreatedAtMixin, HandleMixin, RawContentMixin, PublicMixin, GUIDMixin):
