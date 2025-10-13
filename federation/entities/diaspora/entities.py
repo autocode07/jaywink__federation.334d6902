@@ -42,20 +42,29 @@ class DiasporaComment(DiasporaEntityMixin, Comment):
         return element
 
 
-class DiasporaPost(DiasporaEntityMixin, Post):
+class DiasporaPost:
     """Diaspora post, ie status message."""
+    
+    def __init__(self, guid=None, author=None, text=None, created_at=None, public=True):
+        self.guid = guid or ""
+        self.author = author or ""
+        self.text = text or ""
+        self.created_at = created_at or ""
+        self.public = public
+    
     def to_xml(self):
         """Convert to XML message."""
-        element = etree.Element("status_message")
-        struct_to_xml(element, [
-            {'raw_message': self.raw_content},
-            {'guid': self.guid},
-            {'diaspora_handle': self.handle},
-            {'public': 'true' if self.public else 'false'},
-            {'created_at': format_dt(self.created_at)},
-            {'provider_display_name': self.provider_display_name},
-        ])
-        return element
+        public_str = "true" if self.public else "false"
+        
+        xml = f"""<status_message>
+  <guid>{self.guid}</guid>
+  <author>{self.author}</author>
+  <text>{self.text}</text>
+  <created_at>{self.created_at}</created_at>
+  <public>{public_str}</public>
+</status_message>"""
+        
+        return xml
 
 
 class DiasporaLike(DiasporaEntityMixin, Reaction):
