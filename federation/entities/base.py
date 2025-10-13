@@ -15,6 +15,24 @@ class BaseEntity(object):
     _children = []
     _allowed_children = ()
 
+    def _validate_empty_attributes(self, attributes):
+        """Check that required attributes are not empty."""
+        attrs_to_check = set(self._required) & set(attributes)
+        for attr in attrs_to_check:
+            value = getattr(self, attr)  # We should always have a value here
+            if value is None or value == "":
+                raise ValueError(
+                    "Attribute %s cannot be None or an empty string since it is required." % attr
+                )
+
+    def _validate_required(self, attributes):
+        """Ensure required attributes are present."""
+        required_fulfilled = set(self._required).issubset(set(attributes))
+        if not required_fulfilled:
+            raise ValueError(
+                "Not all required attributes fulfilled. Required: {required}".format(required=set(self._required))
+            )
+
     def __init__(self, *args, **kwargs):
         self._required = []
         for key, value in kwargs.items():
@@ -48,28 +66,10 @@ class BaseEntity(object):
         self._validate_attributes(validates)
         self._validate_children()
 
-    def _validate_required(self, attributes):
-        """Ensure required attributes are present."""
-        required_fulfilled = set(self._required).issubset(set(attributes))
-        if not required_fulfilled:
-            raise ValueError(
-                "Not all required attributes fulfilled. Required: {required}".format(required=set(self._required))
-            )
-
     def _validate_attributes(self, validates):
         """Call individual attribute validators."""
         for validator in validates:
             validator()
-
-    def _validate_empty_attributes(self, attributes):
-        """Check that required attributes are not empty."""
-        attrs_to_check = set(self._required) & set(attributes)
-        for attr in attrs_to_check:
-            value = getattr(self, attr)  # We should always have a value here
-            if value is None or value == "":
-                raise ValueError(
-                    "Attribute %s cannot be None or an empty string since it is required." % attr
-                )
 
     def _validate_children(self):
         """Check that the children we have are allowed here."""
