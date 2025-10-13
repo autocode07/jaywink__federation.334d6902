@@ -10,7 +10,7 @@ __all__ = (
 )
 
 
-class BaseEntity(object):
+class BaseEntity():
     _required = []
     _children = []
     _allowed_children = ()
