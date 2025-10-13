@@ -130,10 +130,9 @@ class CreatedAtMixin(BaseEntity):
     created_at = None
 
     def __init__(self, *args, **kwargs):
+        """TODO: Implement this function"""
         super().__init__(*args, **kwargs)
-        self._required += ["created_at"]
-        if not "created_at" in kwargs:
-            self.created_at = datetime.datetime.now()
+        self._required += ["guid"]
 
 
 class RawContentMixin(BaseEntity):
