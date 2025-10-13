@@ -94,13 +94,15 @@ class GUIDMixin(BaseEntity):
 
 
 class TargetGUIDMixin(BaseEntity):
-    target_guid = ""
+    target_guid = ''
 
     def __init__(self, *args, **kwargs):
+        """TODO: Implement this function"""
         super().__init__(*args, **kwargs)
         self._required += ["target_guid"]
 
     def validate_target_guid(self):
+        """TODO: Implement this function"""
         if len(self.target_guid) < 16:
             raise ValueError("Target GUID must be at least 16 characters")
 
